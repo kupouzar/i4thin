@@ -1,0 +1,14 @@
+# The iPhone 4's WireGuard profile, in the standard format. Copy to vpn/phone.conf.
+# It is sent to the phone only over the USB cable, never over the network.
+# Make the keys on your WireGuard server; never share this file.
+[Interface]
+PrivateKey = <the iPhone 4's private key>
+Address = 10.0.0.2/32
+MTU = 1364
+
+[Peer]
+PublicKey = <the server's public key>
+# PresharedKey = <optional>
+Endpoint = vpn.example.org:51820
+AllowedIPs = 10.0.0.0/24
+PersistentKeepalive = 21

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Installed in /Applications, the app is never asked about the microphone: iOS refuses it outright. -->
+	<key>com.apple.wifi.manager-access</key>
+	<true/>
+	<key>com.apple.private.hid.client.event-monitor</key>
+	<true/>
+	<key>com.apple.private.tcc.allow</key>
+	<array>
+		<string>kTCCServiceMicrophone</string>
+		<string>kTCCServiceCamera</string>
+	</array>
+	<key>com.apple.security.iokit-user-client-class</key>
+	<array>
+		<string>AppleVXD375UserClient</string>
+		<string>AppleVXD390UserClient</string>
+		<string>AppleVXE380UserClient</string>
+		<string>IOMobileFramebufferUserClient</string>
+		<string>IOSurfaceRootUserClient</string>
+		<string>IOSurfaceAcceleratorClient</string>
+		<string>IMGSGXGLContextUserClient</string>
+		<string>IMGSGXUserClient</string>
+		<string>AppleMBXUserClient</string>
+	</array>
+</dict>
+</plist>

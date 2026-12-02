@@ -1,0 +1,68 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>i4thin</title>
+<meta name="viewport" content="width=320,height=480,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="referrer" content="no-referrer">
+<style>
+html,body{margin:0;padding:0;width:320px;height:480px;background:#000;overflow:hidden}
+canvas{position:absolute;left:0;top:0;width:320px;height:480px;-webkit-touch-callout:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#s{position:absolute;left:0;right:0;top:220px;text-align:center;color:#aaa;font:16px Helvetica;pointer-events:none}
+</style></head><body><canvas id="c" width="640" height="960"></canvas><div id="s">Connecting</div>
+<script>
+// ES5 only: this runs in iOS 7 Safari.
+(function () {
+  var c = document.getElementById('c'), g = c.getContext('2d'), s = document.getElementById('s');
+  var U = window.URL || window.webkitURL, ws = null, url = null, img = new Image(), frames = 0;
+  window.i4 = function () { return frames; };
+  function send(m) { if (ws && ws.readyState === 1) ws.send(m); }
+  function done() { if (url) { U.revokeObjectURL(url); url = null; } send('a'); }
+  img.onload = function () { g.drawImage(img, 0, 0, 640, 960); frames++; done(); };
+  img.onerror = done;
+  function connect() {
+    ws = new WebSocket('ws://' + location.host + '/ws' + location.search);
+    ws.binaryType = 'arraybuffer';
+    ws.onopen = function () { s.style.display = 'none'; };
+    ws.onmessage = function (e) { url = U.createObjectURL(new Blob([e.data], { type: 'image/jpeg' })); img.src = url; };
+    ws.onclose = function () { s.style.display = 'block'; reset(); setTimeout(connect, 1500); };
+  }
+  setInterval(function () { send('k'); }, 5000);
+
+  // 1 finger: touch. 2 fingers: pinch/rotate. 3 fingers: tap = Home, hold = app switcher. 4: lock.
+  var mode = 0, last = null, t3 = 0;
+  function reset() { mode = 0; last = null; }
+  function xy(t) { return (t.pageX / 320).toFixed(4) + ' ' + (t.pageY / 480).toFixed(4); }
+  function pair(e) { return xy(e.touches[0]) + ' ' + xy(e.touches[1]); }
+  function release() { if (last && mode === 1) send('t u ' + last); if (last && mode === 2) send('p u ' + last); last = null; }
+  function start(e) {
+    e.preventDefault();
+    var n = e.touches.length;
+    if (mode === -1) return;
+    if (n === 1) { mode = 1; last = xy(e.touches[0]); send('t d ' + last); }
+    else if (n === 2 && mode === 1) { release(); mode = 2; last = pair(e); send('p d ' + last); }
+    else if (n >= 3) { if (mode !== 3 && mode !== 4) { release(); t3 = Date.now(); } mode = n >= 4 ? 4 : 3; }
+  }
+  function move(e) {
+    e.preventDefault();
+    if (mode === 1) { last = xy(e.touches[0]); send('t m ' + last); }
+    else if (mode === 2 && e.touches.length > 1) { last = pair(e); send('p m ' + last); }
+  }
+  function end(e) {
+    e.preventDefault();
+    var n = e.touches.length;
+    if (mode === 1 && n === 0) release();
+    else if (mode === 2 && n < 2) { release(); mode = -1; }
+    if (n === 0) {
+      if (mode === 4) send('b power');
+      if (mode === 3) { send('b home'); if (Date.now() - t3 > 600) setTimeout(function () { send('b home'); }, 120); }
+      reset();
+    }
+  }
+  c.addEventListener('touchstart', start, false);
+  c.addEventListener('touchmove', move, false);
+  c.addEventListener('touchend', end, false);
+  c.addEventListener('touchcancel', function (e) { release(); reset(); }, false);
+  document.addEventListener('touchmove', function (e) { e.preventDefault(); }, false);
+  connect();
+})();
+</script></body></html>
