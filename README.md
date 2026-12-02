@@ -19,6 +19,14 @@ This is a personal hobby project, not affiliated with Apple or with vphone.
 - Apple's restore images, which you download yourself and must not redistribute:
   the iPhone14,6 (iPhone SE, 3rd generation) iOS 26.6.2 restore IPSW and cloudOS 26.4
   (23E5207q), as vphone's documentation describes.
+  Why two: Apple ships no image for a virtual iPhone. cloudOS is the system of Apple's
+  Private Cloud Compute servers, and its image happens to contain firmware for Apple's own
+  virtual research machines: the boot chain, the device tree, the kernel and the Secure
+  Enclave firmware. vphone joins those to the ordinary iPhone image (apps, frameworks,
+  SpringBoard) to make an iPhone that boots under macOS's virtualization. Apple serves the
+  cloudOS image from its own update servers for Private Cloud Compute security research;
+  vphone's firmware documentation (`Documents/*/firmware/` in its repository) lists where to
+  get the images.
 - An iPhone 4 on iOS 7.1.2, jailbroken, with Cydia (and MobileSubstrate, which Cydia brings).
 - Optional: libimobiledevice (`brew install libimobiledevice`) for the USB cable, and a
   WireGuard server for use away from home (see `vpn/README.md`).

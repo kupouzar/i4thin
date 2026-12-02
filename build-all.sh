@@ -35,6 +35,9 @@ if [[ ! -d third_party/iPhoneOS9.3.sdk ]]; then             # headers and stubs 
   git -C third_party/theos-sdks sparse-checkout set iPhoneOS9.3.sdk
   ln -s theos-sdks/iPhoneOS9.3.sdk third_party/iPhoneOS9.3.sdk
 fi
+# theos's copy leaves out liblaunch, which its libSystem still names: an empty stub is all the linker needs.
+L=third_party/iPhoneOS9.3.sdk/usr/lib/system/liblaunch.tbd
+[[ -f $L ]] || printf -- '---\narchs: [ armv7, armv7s, arm64 ]\nplatform: ios\ninstall-name: /usr/lib/system/liblaunch.dylib\n...\n' > $L
 
 say "Bridge key"
 if [[ ! -f bridge/.client-key ]]; then
